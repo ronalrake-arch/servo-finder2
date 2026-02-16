@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servo Lubricant Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #F7B801;
+            --dark: #1A1A2E;
+            --light: #FFFFFF;
+            --gray: #EAEAEA;
+            --text: #2D2D2D;
+            --success: #06D6A0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .logo {
+            background: var(--light);
+            width: 200px;
+            height: auto;
+            border-radius: 12px;
+            margin: 0 auto 20px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .logo img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        h1 {
+            color: var(--light);
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        .card {
+            background: var(--light);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.8s ease-out 0.4s both;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="text"], input[type="tel"], input[type="file"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text);
+            background: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23004E89' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 44px;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        select:disabled, input:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .find-button, .contest-button, .submit-button {
+            width: 100%;
+            padding: 18px;
+            color: var(--light);
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .find-button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        .contest-button {
+            background: linear-gradient(135deg, #06D6A0, #1B9AAA);
+            margin-top: 16px;
+            box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+
+        .find-button:hover, .contest-button:hover, .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.5);
+        }
+
+        .find-button:active, .contest-button:active, .submit-button:active {
+            transform: translateY(0);
+        }
+
+        .find-button:disabled, .contest-button:disabled, .submit-button:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            box-shadow: none;
+            color: #999;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 24px;
+            background: linear-gradient(135deg, #06D6A0 0%, #1B9AAA 100%);
+            border-radius: 16px;
+            animation: resultAppear 0.5s ease-out;
+            color: var(--light);
+            box-shadow: 0 10px 30px rgba(6, 214, 160, 0.3);
+        }
+
+        @keyframes resultAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .result-product {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .result-details {
+            font-size: 14px;
+            opacity: 0.85;
+            font-weight: 300;
+        }
+
+        .error {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 107, 53, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            color: var(--text);
+            animation: resultAppear 0.5s ease-out;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .reset-button, .back-button {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255,255,255,0.2);
+            color: var(--light);
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .reset-button:hover, .back-button:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.6);
+        }
+
+        .back-button {
+            background: transparent;
+            color: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .back-button:hover {
+            background: rgba(0, 78, 137, 0.1);
+        }
+
+        .contest-promo {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 24px;
+            color: var(--dark);
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .contest-promo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .contest-promo-big {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .contest-promo-small {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .file-upload-label {
+            display: block;
+            text-align: center;
+            padding: 30px;
+            border: 2px dashed var(--secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--gray);
+        }
+
+        .file-upload-label:hover {
+            background: #f5f5f5;
+            border-color: var(--primary);
+        }
+
+        .file-upload-label.has-file {
+            background: #e8f5e9;
+            border-color: var(--success);
+            border-style: solid;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #06D6A0 0%, #1B9AAA 100%);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            animation: resultAppear 0.5s ease-out;
+        }
+
+        .success-message h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .success-message p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            .logo {
+                width: 180px;
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo"><img src="data:image/png;base64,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" alt="Servo Lubricants"></div>
+            <h1>Servo Lubricant Finder</h1>
+            <p class="subtitle">Find the perfect lubricant for your vehicle</p>
+        </div>
+
+        <!-- Main Finder Card -->
+        <div class="card" id="finderCard">
+            <form id="vehicleForm">
+                <div class="form-group">
+                    <label for="make">Vehicle Brand</label>
+                    <select id="make" required>
+                        <option value="">Select Brand</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="model">Vehicle Model</label>
+                    <select id="model" required disabled>
+                        <option value="">Select Model</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fuelType">Fuel Type</label>
+                    <select id="fuelType" required disabled>
+                        <option value="">Select Fuel Type</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Year of Manufacturing</label>
+                    <select id="year" required disabled>
+                        <option value="">Select Year</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="find-button" id="findButton" disabled>Find Lubricant</button>
+            </form>
+
+            <div id="result" class="result hidden"></div>
+            <div id="error" class="error hidden"></div>
+
+            <!-- Contest Promo Banner -->
+            <div class="contest-promo" onclick="showContestForm()">
+                <div class="contest-promo-big">🎁 WIN up to ₹200 Fuel!</div>
+                <div class="contest-promo-small">Participate in our contest</div>
+            </div>
+        </div>
+
+        <!-- Contest Form Card -->
+        <div class="card hidden" id="contestCard">
+            <h2 style="color: var(--secondary); margin-bottom: 20px; text-align: center;">
+                🎁 Know Your SERVO Contest
+            </h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #666;">
+                Upload your purchase invoice and win up to ₹200 worth of free fuel!
+            </p>
+
+            <form id="contestForm">
+                <div class="form-group">
+                    <label for="customerName">Your Name *</label>
+                    <input type="text" id="customerName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number *</label>
+                    <input type="tel" id="phoneNumber" required placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10">
+                </div>
+
+                <div class="form-group">
+                    <label for="vehicleNumber">Vehicle Number *</label>
+                    <input type="text" id="vehicleNumber" required placeholder="e.g., DL01AB1234" style="text-transform: uppercase;">
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Purchase Invoice * (Image or PDF)</label>
+                    <label for="invoiceFile" class="file-upload-label" id="fileLabel">
+                        <div class="file-icon">📄</div>
+                        <div id="fileName">Tap to upload invoice (Image/PDF)</div>
+                        <div style="font-size: 12px; margin-top: 8px; color: #666;">Max 5MB</div>
+                    </label>
+                    <input type="file" id="invoiceFile" accept="image/*,application/pdf" required>
+                </div>
+
+                <button type="submit" class="submit-button" id="submitContest">
+                    Submit Entry
+                </button>
+
+                <button type="button" class="back-button" onclick="showFinderForm()">
+                    ← Back to Finder
+                </button>
+            </form>
+        </div>
+
+        <!-- Success Message Card -->
+        <div class="card hidden" id="successCard">
+            <div class="success-message">
+                <h2>✅ Thank You for Participating!</h2>
+                <p>Thank you for participating in <strong>Know your SERVO</strong> scheme.</p>
+                <p style="margin-top: 16px;">Our support staff will let you know if you have won free fuel from IndianOil.</p>
+                <p style="margin-top: 16px; font-size: 14px; opacity: 0.9;">Entry Number: <strong id="entryNumber"></strong></p>
+            </div>
+            <button type="button" class="back-button" onclick="showFinderForm()">
+                ← Back to Finder
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Vehicle data embedded (same as before)
+        const VEHICLE_DATA = [{"MAKE": "Hyundai ", "Model": "Creta BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Creta BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Creta Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Creta Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Tucson Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Tucson Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Venue Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Venue Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Accent Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "Accent Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Accent Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Accent Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Elantra BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Elantra Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Santro Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Santro Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Santro Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Tucson Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "Tucson Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Aura 1.0 T-GDI BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Aura 1.0 T-GDI BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Aura 1.2 BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Aura 1.2 Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Aura 1.2 MPI BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Aura 1.2 MPI BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Creta Diesel BS IV (Older Models)", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "Creta Diesel BS IV (Older Models)", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Elantra Diesel BS IV (Older models)", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "Elantra Petrol BS IV (Older Models)", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Elite i20 Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Elite i20 Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Elite i20 Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Elite i20 Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Eon Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Eon Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Getz Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Grand i10 - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Grand i10 - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Grand i10 - Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Grand i10 - Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Grand i10 NIOS Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Grand i10 NIOS Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Grand i10 NIOS Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Grand i10 NIOS Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "i10- CNG BS IV or Before", "Fuel Type": "CNG", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CNG Engine Oil"}, {"MAKE": "Hyundai ", "Model": "i10 Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "i10 Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "i20  Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "i20 Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "i20 Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "i20 Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Santro- CNG BS IV or Before", "Fuel Type": "CNG", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CNG Engine Oil"}, {"MAKE": "Hyundai ", "Model": "Santro Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Sonata Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo CRDi Premium Engine oil"}, {"MAKE": "Hyundai ", "Model": "Sonata Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Sonata Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Sonata Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Venue Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Venue Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Verna Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Verna Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO DEO ACEA C5"}, {"MAKE": "Hyundai ", "Model": "Verna Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Verna Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Hyundai ", "Model": "Xcent Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "Hyundai Servo Engine Oil 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "Hyundai ", "Model": "Xcent Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "HYUNDAI SERVO PETROL EO SN PLUS"}, {"MAKE": "Mahindra ", "Model": "Alturas G4 - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Alturas G4 - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Bolero - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Bolero Pick Up - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Bolero Pick Up - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Bolero Power Plus - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Bolero Power Plus - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "KUV100NXT Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "KUV100NXT Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "KUV100NXT Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "KUV100NXT Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "Marazzo - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Marazzo - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Scorpio - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Scorpio - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Thar - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Thar - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "TUV300 - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "TUV300 - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "TUV300 Plus -Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "TUV300 Plus -Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Verito - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Verito - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Verito - Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "Verito - Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "Verito Vibe Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Verito Vibe Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "XUV300 - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "XUV300 - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "XUV300 - Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "XUV300 - Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "XUV500 - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "XUV500 - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "XUV500 - Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "XUV500 - Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE PLUS 5W-30"}, {"MAKE": "Mahindra ", "Model": "Xylo - Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "Mahindra ", "Model": "Xylo - Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERMILE 10W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Omni", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Alto 800", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Alto K10 New Gen MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Alto K10 MY 2013 - 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Alto K10 MY 2009 - 2013", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Celerio MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Celerio", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Wagon R 1.0 MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Wagon R 1.2 MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "WagonR MY 2013 - 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Wagon R MY 2009 - 2013", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "S Presso", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "EECO", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Swift MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Swift MY 2013 - 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Swift MY 2009 - 2013", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Dzire MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Dzire MY 2013 - 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Dzire MY 2009 - 2013", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ritz", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ciaz till MY 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Ciaz MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Old Alto", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 20W-40"}, {"MAKE": "MarutiSuzuki", "Model": "A-star", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Zen", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Zen Estilo", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Esteem", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Versa", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 20W-40"}, {"MAKE": "MarutiSuzuki", "Model": "SX4", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Baleno(Old Shape)", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "MGO 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ignis Petrol till MY 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Ignis MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "New Baleno till MY 2018", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 0W-20"}, {"MAKE": "MarutiSuzuki", "Model": "Baleno MY 2019 Onwards", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Vitara Brezza Petrol", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Maruti S Cross Petrol, Ertiga Petrol", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Maruti Grand Vitara Petrol", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-16"}, {"MAKE": "MarutiSuzuki", "Model": "Celerio Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Swift/ Dzire Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Old Swift/ Dzire Tour Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ritz Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ciaz\u00a0 Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ertiga Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Zen Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Esteem Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "SX4 Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Grand Vitara XL-7 #", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Ignis Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Baleno Diesel", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Nexa Brezza", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Nexa S Cross DDIS 200", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "ECSTAR 5W-30/ SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MarutiSuzuki", "Model": "Nexa S Cross DDIS 320", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "MG", "Model": "Hector Diesel BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERIOR EO 0W-30 ACEA C2"}, {"MAKE": "MG", "Model": "Hector Diesel BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERIOR EO 0W-30 ACEA C2"}, {"MAKE": "MG", "Model": "Hector Petrol BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERIOR EO 0W-30 ACEA C2"}, {"MAKE": "MG", "Model": "Hector Petrol BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO SUPERIOR EO 0W-30 ACEA C2"}, {"MAKE": "TATA", "Model": "Altroz Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Altroz Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Altroz Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Altroz Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}, {"MAKE": "TATA", "Model": "Aria Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Aria Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Bolt Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Bolt Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}, {"MAKE": "TATA", "Model": "Harrier Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Harrier Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Hexa Diesel Manaul BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Hexa Diesel Manaul BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Indica Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Indica Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Indica Vista Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Indica Vista Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Manza BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Manza Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Nexon Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Nexon Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Nexon Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Nexon Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}, {"MAKE": "TATA", "Model": "Safari Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Safari Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Sumo Diesel Manual  BS IV or Before", "Fuel Type": "Diesel", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE XL PLUS 15W-40"}, {"MAKE": "TATA", "Model": "Sumo Diesel Manual  BS VI", "Fuel Type": "Diesel", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO PRIDE NXT CK4 10W-30"}, {"MAKE": "TATA", "Model": "Tiago Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Tiago Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}, {"MAKE": "TATA", "Model": "Tigor Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Tigor Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}, {"MAKE": "TATA", "Model": "Zest  Petrol Manual  BS IV or Before", "Fuel Type": "Petrol", "Year": "2019 or earlier", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA G PLUS 5W-30"}, {"MAKE": "TATA", "Model": "Zest  Petrol Manual  BS VI", "Fuel Type": "Petrol", "Year": "2020 or later", "OIL CATEGORY": "Engine Oils", "SERVO EQUIVALENT": "SERVO FUTURA NXT 0W-20"}]; // This will be replaced with actual data
+
+        // Contest entries storage
+        let contestEntries = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadVehicleData();
+            setupEventListeners();
+            loadContestEntries();
+        });
+
+        function loadVehicleData() {
+            // Get unique makes
+            const makes = [...new Set(VEHICLE_DATA.map(v => v.MAKE.trim()))].sort();
+            const makeSelect = document.getElementById('make');
+            
+            makes.forEach(make => {
+                const option = document.createElement('option');
+                option.value = make;
+                option.textContent = make;
+                makeSelect.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            const makeSelect = document.getElementById('make');
+            const modelSelect = document.getElementById('model');
+            const fuelTypeSelect = document.getElementById('fuelType');
+            const yearSelect = document.getElementById('year');
+            const findButton = document.getElementById('findButton');
+
+            makeSelect.addEventListener('change', handleMakeChange);
+            modelSelect.addEventListener('change', handleModelChange);
+            fuelTypeSelect.addEventListener('change', handleFuelChange);
+            yearSelect.addEventListener('change', handleYearChange);
+
+            document.getElementById('vehicleForm').addEventListener('submit', handleVehicleSubmit);
+            document.getElementById('contestForm').addEventListener('submit', handleContestSubmit);
+            document.getElementById('invoiceFile').addEventListener('change', handleFileChange);
+        }
+
+        function handleMakeChange(e) {
+            const modelSelect = document.getElementById('model');
+            const fuelTypeSelect = document.getElementById('fuelType');
+            const yearSelect = document.getElementById('year');
+            const findButton = document.getElementById('findButton');
+
+            modelSelect.disabled = !e.target.value;
+            fuelTypeSelect.disabled = true;
+            yearSelect.disabled = true;
+            findButton.disabled = true;
+            
+            modelSelect.innerHTML = '<option value="">Select Model</option>';
+            fuelTypeSelect.innerHTML = '<option value="">Select Fuel Type</option>';
+            yearSelect.innerHTML = '<option value="">Select Year</option>';
+            
+            if (e.target.value) {
+                const models = [...new Set(VEHICLE_DATA
+                    .filter(v => v.MAKE.trim() === e.target.value)
+                    .map(v => v.Model))].sort();
+                
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+            }
+            
+            hideResults();
+        }
+
+        function handleModelChange(e) {
+            const makeSelect = document.getElementById('make');
+            const fuelTypeSelect = document.getElementById('fuelType');
+            const yearSelect = document.getElementById('year');
+            const findButton = document.getElementById('findButton');
+
+            fuelTypeSelect.disabled = !e.target.value;
+            yearSelect.disabled = true;
+            findButton.disabled = true;
+            
+            fuelTypeSelect.innerHTML = '<option value="">Select Fuel Type</option>';
+            yearSelect.innerHTML = '<option value="">Select Year</option>';
+            
+            if (e.target.value) {
+                const fuelTypes = [...new Set(VEHICLE_DATA
+                    .filter(v => v.MAKE.trim() === makeSelect.value && v.Model === e.target.value)
+                    .map(v => v['Fuel Type']))].sort();
+                
+                fuelTypes.forEach(fuel => {
+                    const option = document.createElement('option');
+                    option.value = fuel;
+                    option.textContent = fuel;
+                    fuelTypeSelect.appendChild(option);
+                });
+            }
+            
+            hideResults();
+        }
+
+        function handleFuelChange(e) {
+            const makeSelect = document.getElementById('make');
+            const modelSelect = document.getElementById('model');
+            const yearSelect = document.getElementById('year');
+            const findButton = document.getElementById('findButton');
+
+            yearSelect.disabled = !e.target.value;
+            findButton.disabled = true;
+            
+            yearSelect.innerHTML = '<option value="">Select Year</option>';
+            
+            if (e.target.value) {
+                const years = [...new Set(VEHICLE_DATA
+                    .filter(v => v.MAKE.trim() === makeSelect.value && 
+                                 v.Model === modelSelect.value && 
+                                 v['Fuel Type'] === e.target.value)
+                    .map(v => v.Year))].sort();
+                
+                years.forEach(year => {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = year;
+                    yearSelect.appendChild(option);
+                });
+            }
+            
+            hideResults();
+        }
+
+        function handleYearChange(e) {
+            const findButton = document.getElementById('findButton');
+            findButton.disabled = !e.target.value;
+            hideResults();
+        }
+
+        function handleVehicleSubmit(e) {
+            e.preventDefault();
+            
+            const makeSelect = document.getElementById('make');
+            const modelSelect = document.getElementById('model');
+            const fuelTypeSelect = document.getElementById('fuelType');
+            const yearSelect = document.getElementById('year');
+
+            const selectedMake = makeSelect.value;
+            const selectedModel = modelSelect.value;
+            const selectedFuel = fuelTypeSelect.value;
+            const selectedYear = yearSelect.value;
+            
+            const result = VEHICLE_DATA.find(v => 
+                v.MAKE.trim() === selectedMake &&
+                v.Model === selectedModel &&
+                v['Fuel Type'] === selectedFuel &&
+                v.Year === selectedYear
+            );
+            
+            if (result) {
+                showResult(result);
+            } else {
+                showError();
+            }
+        }
+
+        function showResult(vehicle) {
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+
+            errorDiv.classList.add('hidden');
+            resultDiv.innerHTML = `
+                <div class="result-title">Recommended Servo Lubricant</div>
+                <div class="result-product">${vehicle['SERVO EQUIVALENT']}</div>
+                <div class="result-details">
+                    For ${vehicle.MAKE.trim()} ${vehicle.Model} | ${vehicle['Fuel Type']} | ${vehicle.Year}
+                </div>
+                <button class="reset-button" onclick="resetForm()">Find Another</button>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+
+        function showError() {
+            const resultDiv = document.getElementById('result');
+            const errorDiv = document.getElementById('error');
+
+            resultDiv.classList.add('hidden');
+            errorDiv.innerHTML = `
+                <strong>No match found</strong><br>
+                Please check your selections and try again.
+            `;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function hideResults() {
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('vehicleForm').reset();
+            document.getElementById('model').disabled = true;
+            document.getElementById('fuelType').disabled = true;
+            document.getElementById('year').disabled = true;
+            document.getElementById('findButton').disabled = true;
+            hideResults();
+        }
+
+        // Contest Form Functions
+        function showContestForm() {
+            document.getElementById('finderCard').classList.add('hidden');
+            document.getElementById('contestCard').classList.remove('hidden');
+            document.getElementById('successCard').classList.add('hidden');
+        }
+
+        function showFinderForm() {
+            document.getElementById('finderCard').classList.remove('hidden');
+            document.getElementById('contestCard').classList.add('hidden');
+            document.getElementById('successCard').classList.add('hidden');
+            document.getElementById('contestForm').reset();
+            document.getElementById('fileLabel').classList.remove('has-file');
+            document.getElementById('fileName').textContent = 'Tap to upload invoice (Image/PDF)';
+        }
+
+        function handleFileChange(e) {
+            const file = e.target.files[0];
+            const fileLabel = document.getElementById('fileLabel');
+            const fileName = document.getElementById('fileName');
+
+            if (file) {
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    e.target.value = '';
+                    return;
+                }
+
+                fileLabel.classList.add('has-file');
+                fileName.textContent = `✓ ${file.name}`;
+            }
+        }
+
+        function handleContestSubmit(e) {
+            e.preventDefault();
+
+            const submitButton = document.getElementById('submitContest');
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'Submitting...<span class="spinner"></span>';
+
+            // Get form data
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('phoneNumber').value;
+            const vehicle = document.getElementById('vehicleNumber').value.toUpperCase();
+            const file = document.getElementById('invoiceFile').files[0];
+
+            // Convert file to base64
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                const entry = {
+                    entryNumber: generateEntryNumber(),
+                    timestamp: new Date().toISOString(),
+                    name: name,
+                    phone: phone,
+                    vehicle: vehicle,
+                    fileName: file.name,
+                    fileType: file.type,
+                    fileSize: file.size,
+                    fileData: reader.result // Base64 encoded file
+                };
+
+                // Save to local storage
+                contestEntries.push(entry);
+                saveContestEntries();
+
+                // Show success message
+                setTimeout(() => {
+                    document.getElementById('entryNumber').textContent = entry.entryNumber;
+                    document.getElementById('contestCard').classList.add('hidden');
+                    document.getElementById('successCard').classList.remove('hidden');
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Submit Entry';
+                }, 1000);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function generateEntryNumber() {
+            const date = new Date();
+            const timestamp = date.getTime();
+            const random = Math.floor(Math.random() * 1000);
+            return `SRV${timestamp.toString().slice(-8)}${random.toString().padStart(3, '0')}`;
+        }
+
+        function saveContestEntries() {
+            localStorage.setItem('servoContestEntries', JSON.stringify(contestEntries));
+        }
+
+        function loadContestEntries() {
+            const saved = localStorage.getItem('servoContestEntries');
+            if (saved) {
+                contestEntries = JSON.parse(saved);
+            }
+        }
+
+        // Download entries as CSV (for admin use - can be triggered via console)
+        window.downloadContestEntries = function() {
+            if (contestEntries.length === 0) {
+                alert('No entries to download');
+                return;
+            }
+
+            let csv = 'Entry Number,Timestamp,Name,Phone,Vehicle Number,File Name,File Type,File Size (bytes)\n';
+            
+            contestEntries.forEach(entry => {
+                csv += `${entry.entryNumber},${entry.timestamp},${entry.name},${entry.phone},${entry.vehicle},${entry.fileName},${entry.fileType},${entry.fileSize}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `servo-contest-entries-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        };
+
+        // Download entry with files (for admin use)
+        window.downloadEntryWithFile = function(entryNumber) {
+            const entry = contestEntries.find(e => e.entryNumber === entryNumber);
+            if (!entry) {
+                alert('Entry not found');
+                return;
+            }
+
+            // Download the file
+            const link = document.createElement('a');
+            link.href = entry.fileData;
+            link.download = `${entryNumber}_${entry.fileName}`;
+            link.click();
+        };
+
+        window.resetForm = resetForm;
+    </script>
+</body>
+</html>
